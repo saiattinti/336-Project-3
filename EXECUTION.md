@@ -8,10 +8,16 @@ Pick any open part. Edit this file on GitHub, replace **Open** in just that row 
 
 | Part | Work | Target share | Claimed by |
 | --- | --- | --- | --- |
-| 1 | Database, iLab script and verified test answers | 25% | Open |
+| 1 | Database, iLab script and verified test answers | 25% | Nico Arroyo |
 | 2 | Local model, prompts and demo recording | 25% | Open |
 | 3 | SSH, command line and backend integration | 25% | Open |
 | 4 | SQL extraction, automated tests and extra-credit UI | 25% | Sai Attinti |
+
+## Contributions for review
+
+Nico Arroyo supplied [ilab_script.py](ilab_script.py) and [project1.sql](project1.sql) for Part 1 and the initial [prompt.txt](prompt.txt) for Part 2. Part 2 remains open for model integration, prompt testing and the demo.
+
+Before live testing, confirm which schema is deployed. Nico’s prompt uses `Application`, while the existing scripts in `sql/` use `p2_application`. Keep the prompt aligned with the deployed schema. Review the database account settings and agree on a table format with Part 4. The iLab script prints space-aligned columns and the frontend expects pipe separators. Test on iLab before marking Part 1 complete.
 
 ## Responsibilities
 
