@@ -1,82 +1,44 @@
-# CS 336 Project 3 | Execution plan
+# CS 336 Project 3 | Contributions and execution
 
-Part 4 runs locally with offline examples. Live queries require Parts 1–3.
+| Part | Contributor | Work supplied |
+| --- | --- | --- |
+| 1 | Nico Arroyo | Database setup, iLab query script and initial SQL prompt |
+| 2 | Edwin Chau | Local model integration, SSH, command-line program and pipeline tests |
+| 3 | Sai Attinti | SQL extraction, Streamlit frontend, offline examples and tests |
 
-## Claim one part
+## Part 1 — Nico Arroyo
 
-Pick any open part. Edit this file on GitHub, replace **Open** in just that row with your name or GitHub handle, and commit the change. Check the latest table before saving so two people don’t claim the same part.
+- [project1.sql](project1.sql) defines the database setup for Nico’s schema.
+- [ilab_script.py](ilab_script.py) accepts a query as its first argument, runs it in a read-only PostgreSQL session and prints the result with pandas.
+- [prompt.txt](prompt.txt) provides the initial SQL generation instructions and schema.
 
-| Part | Work | Target share | Claimed by |
-| --- | --- | --- | --- |
-| 1 | Database and iLab script supplied, verification pending | 25% | Nico Arroyo |
-| 2 | Local model, prompt integration and demo (initial prompt supplied) | 25% | Open |
-| 3 | SSH, command line and backend integration | 25% | Open |
-| 4 | SQL extraction, automated tests and extra-credit UI | 25% | Sai Attinti |
+## Part 2 — Edwin Chau
 
-## Contributions for review
+- [llm.py](llm.py) loads a local GGUF model on demand and reuses it to generate SQL and summarize results. Edwin targeted Qwen2.5 3B Instruct.
+- [ssh_client.py](ssh_client.py) connects to iLab using a verified host key and passes SQL to the remote script.
+- [database_llm.py](database_llm.py) handles the interactive loop and provides the shared `ask(question, connection)` function used by the frontend.
+- [test_pipeline.py](tests/test_pipeline.py) checks the query flow and verifies that invalid SQL stops before SSH. It uses simulated model and database responses.
+- [requirements.txt](requirements.txt) includes the model and SSH dependencies alongside the existing frontend and parser packages.
 
-Nico Arroyo supplied [ilab_script.py](ilab_script.py) and [project1.sql](project1.sql) for Part 1 and the initial [prompt.txt](prompt.txt) for Part 2. Part 2 remains open for model integration, prompt testing and the demo.
+## Part 3 — Sai Attinti
 
-Before live testing, confirm which schema is deployed. Nico’s prompt uses `Application`, while the existing scripts in `sql/` use `p2_application`. Keep the prompt aligned with the deployed schema. Review the database account settings and agree on a table format with Part 4. The iLab script prints space-aligned columns and the frontend expects pipe separators. Test on iLab before marking Part 1 complete.
+- [sql_filter.py](sql_filter.py) extracts one PostgreSQL SELECT and checks it before SSH.
+- [app.py](app.py) provides the Streamlit interface with masked login, repeat questions, sortable results, summaries and a debug view showing the question, SQL, raw output and answer.
+- [examples.py](examples.py) provides offline examples. [test_app.py](tests/test_app.py) and [test_sql_filter.py](tests/test_sql_filter.py) cover the interface and SQL checks.
 
-## Responsibilities
+## Remaining work before the live demo
 
-Each person owns one component, tests it independently, and verifies another person's work. Everyone supplies their own README notes, dependency versions, citations and complete AI transcripts. Pair up on setup problems before spending time on presentation.
+- [ ] Confirm the deployed schema. Nico’s prompt uses `Application` while the [Project 2](https://github.com/milesbobcat-alt/336-Project-2) scripts in `sql/` use `p2_application`. Adapt `prompt.txt` into `prompts/sql.txt` with the verified definitions and sample inserts.
+- [ ] Fill `prompts/answer.txt` with instructions to answer from the returned rows, including the literal placeholders `{question}`, `{sql}` and `{table}`. Both prompt files were empty at integration.
+- [ ] Configure the iLab account and dependencies, handle connection failures safely and enforce a single SELECT on the server. Align the current space-separated output with the frontend’s pipe-separated format.
+- [ ] Test the model (at most 4B parameters), SSH, CLI and frontend together. Compare live answers with direct SQL in `tests/questions.md`. Verify empty results, errors and repeated questions.
+- [ ] Replace the placeholder in [demo_link.txt](demo_link.txt) with the actual recording link. Complete the submission checklist below.
 
-### Part 1 — PostgreSQL and iLab
+## Run order
 
-**Nico Arroyo supplied** [project1.sql](project1.sql) for database setup and [ilab_script.py](ilab_script.py) to run a query in a read-only session and print the results. Live testing is unverified.
+### Database and iLab setup
 
-**Remaining work for Nico**
-
-- Confirm the deployed schema with Part 2. Compare Nico’s setup with the [Project 2](https://github.com/milesbobcat-alt/336-Project-2) scripts in `sql/`. Document which setup to use, credit the source and share final table definitions and sample rows. Avoid running both setup paths.
-- Finish the existing script. Configure the database account per user, handle connection failures safely, enforce a single SELECT and return a readable pipe-separated table for Part 4. Record the PostgreSQL driver and pandas dependencies in `requirements-ilab.txt`.
-- Test a count, a join, empty results and rejection of multiple statements on iLab. Record at least three questions and verified answers in `tests/questions.md`. Compare Part 3’s remote results with direct psql output once connected.
-
-### Part 2 — Local model and prompts
-
-**Nico Arroyo supplied** [prompt.txt](prompt.txt), the initial natural-language-to-SQL prompt. The remaining Part 2 work is open to claim.
-
-**Remaining work for whoever claims Part 2**
-
-- Implement `llm.py`. Load one local model of at most 4B parameters once per session. Document the exact model, download, context size and runtime in the README. Keep weights outside Git.
-- Adapt Nico’s `prompt.txt` into `prompts/sql.txt` after Part 1 confirms the deployed schema. Check table names, columns, joins and representative INSERTs. Test that the model returns a single PostgreSQL SELECT without commentary.
-- Expose `generate_sql(question) -> str` for raw model output and `summarize(question, sql, table) -> str`. The latter fills `prompts/answer.txt` with all three inputs and uses the same model. Require answers grounded in the returned rows. Test both prompts on fixed tables and review Part 4's summaries for accuracy.
-- Coordinate the three-query demo recording and put the accessible video link in `demo_link.txt`.
-
-### Part 3 — SSH and command line
-
-- Implement `ssh_client.py` with Paramiko. Verify the host key, prompt with getpass for passwords and reuse the connection. Expose `run_select(connection, sql) -> str`. Pass SQL as one safely quoted argument to the remote Python script. Handle timeouts, stderr and disconnects.
-- In `database_llm.py`, expose `ask(question, connection)` returning a dictionary with keys `question`, `sql`, `table`, `answer`. Call generate_sql → extract_select → run_select → summarize. Print the table and answer. Report failures without inventing results. Repeat until the exact input `exit` and close the connection. Guard CLI startup so imports never launch a loop.
-- Collect local dependencies from the team in `requirements.txt`. Test with a fake table first, then verify Part 1's script over SSH.
-
-### Part 4 — SQL extraction, interface and validation
-
-Implemented and tested locally with Python 3.12. From the repository root, use a virtual environment and run
-
-```bash
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests
-python -m streamlit run app.py
-```
-
-Choose **Offline examples** in the sidebar, pick a question and click **Show example**. Sort by clicking a column header. Switch on **Debug view** to inspect each field. `examples.py` contains three fixed CSV summaries for local UI tests only. These examples do not qualify for the live demo.
-
-**Integration for Parts 1–3**
-
-- Part 1 should return a header and pipe-delimited rows, or a single column with a header. The remote script must enforce read-only access independently of this filter.
-- Part 2 should request one bare SELECT or WITH … SELECT, optionally in a SQL fence. Avoid extra prose and unsupported functions. The filter uses pglast's PostgreSQL parser.
-- Part 3 should expose `ssh_client.connect(username, password)` returning a connection with `.close()`. Keep CLI getpass prompts separate. In `database_llm.ask(question, connection)`, call `extract_select(raw)` before SSH and stop on ValueError. Return the four fields above. Append dependencies to requirements.txt.
-- Parts 1 and 3 should verify **Live database** against iLab after integrating the model. Local tests in `tests/test_app.py` simulate this connection. Confirm three new questions work before recording.
-
-**Scope**
-
-- Implement `sql_filter.py` with `extract_select(raw) -> str`. Strip Markdown and surrounding prose, parse exactly one read-only SELECT and reject ambiguous or modifying output before SSH. Cover fenced SQL, quoted semicolons, extra statements and invalid output in `tests/test_sql_filter.py`. Check Part 2's raw responses.
-- For the three optional points, build `app.py` in Streamlit using the shared ask function. Provide repeated questions, masked authentication, a summary box and a sortable table. Agree on a parseable table format with the person handling Part 1, such as aligned pipe-delimited columns. Add a debug toggle with separate panels for question, SQL, raw results and answer.
-
-## Run order after implementation
-
-### 1. Database and iLab | Part 1
+These commands assume the `p2_*` schema. If the team uses Nico’s `Application` schema instead, update the queries and prompts accordingly. Do not run both setup paths on the same database.
 
 Use the working Project 2 database if populated. Verify with `psql -h postgres.cs.rutgers.edu -d "$DB_NAME" -c 'SELECT count(*) FROM p2_application;'` after setting DB_NAME to the actual database name.
 
@@ -99,7 +61,7 @@ psql -h postgres.cs.rutgers.edu -d "$DB_NAME" -f part4_export.sql
 
 The first three load the CSV, normalize lookups and create child tables. The fourth checks constraints. The fifth is an optional reconstruction check that writes a CSV. Never run these on each question.
 
-On iLab, from the directory containing the remote script and requirements file, run
+After listing pandas and psycopg2 in `requirements-ilab.txt` and checking the database account in `ilab_script.py`, start on iLab. From the directory containing the remote script and requirements file, run
 
 ```bash
 python3 -m venv .venv
@@ -108,17 +70,28 @@ python -m pip install -r requirements-ilab.txt
 python ilab_script.py "SELECT COUNT(*) FROM p2_application;"
 ```
 
-Send the person handling Part 3 the absolute paths to the remote virtual environment's Python and the script. SSH commands should use both paths.
+Send Edwin the absolute paths to the remote virtual environment's Python and the script. SSH commands should use both paths.
 
-### 2. Local machine | All members
+### Local testing and live setup
 
-From the repository root, install the local dependencies, configure the chosen model path and iLab host as documented in the finished README, then run
+For local testing, run these commands from the repository root.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests
+python -m streamlit run app.py
+```
+
+Select **Offline examples** to try the three CSV examples. Click a column heading to sort and turn on **Debug view** to inspect all four fields. These examples do not qualify for the live demo.
+
+For live testing, finish the prompts and confirm the iLab host key in your SSH known hosts. In the activated environment, replace the example paths below with the actual paths. Set `ILAB_HOST` if the host differs from `ilab.cs.rutgers.edu`.
+
+```bash
+export MODEL_PATH="/local/path/to/model.gguf"
+export ILAB_PYTHON="/remote/path/to/.venv/bin/python"
+export ILAB_SCRIPT="/remote/path/to/ilab_script.py"
 python database_llm.py
 ```
 
@@ -126,7 +99,7 @@ Enter SSH credentials interactively. Ask several questions and type `exit` to fi
 
 ## Acceptance and submission
 
-The grader requires at least three successes on five queries. Compare each answer to direct SQL. Start with these cases.
+The grader requires at least three successes on five queries. Compare each answer to direct SQL. These checks assume the Project 2 table names.
 
 | Question | What to check |
 | --- | --- |

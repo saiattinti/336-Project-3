@@ -1,4 +1,6 @@
-# Part 4. Append the local model and SSH dependencies here.
+# Local frontend, SQL filter, SSH and model dependencies
 pglast==8.9
 streamlit==1.68.0
 pandas>=2.2,<3
+paramiko>=3.5,<5
+llama-cpp-python>=0.3,<0.4
