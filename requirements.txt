@@ -1,0 +1,4 @@
+# Part 4. Append the local model and SSH dependencies here.
+pglast==8.9
+streamlit==1.68.0
+pandas>=2.2,<3

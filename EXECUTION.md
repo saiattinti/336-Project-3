@@ -1,6 +1,6 @@
 # CS 336 Project 3 | Execution plan
 
-This commit is a scaffold. The commands below describe the intended finished program. Blank scripts cannot run the project yet.
+Part 4 runs locally with offline examples. Live queries require Parts 1–3.
 
 ## Claim one part
 
@@ -11,7 +11,7 @@ Pick any open part. Edit this file on GitHub, replace **Open** in just that row 
 | 1 | Database, iLab script and verified test answers | 25% | Open |
 | 2 | Local model, prompts and demo recording | 25% | Open |
 | 3 | SSH, command line and backend integration | 25% | Open |
-| 4 | SQL extraction, automated tests and extra-credit UI | 25% | Open |
+| 4 | SQL extraction, automated tests and extra-credit UI | 25% | Sai Attinti |
 
 ## Responsibilities
 
@@ -38,6 +38,25 @@ Each person owns one component, tests it independently, and verifies another per
 - Collect local dependencies from the team in `requirements.txt`. Test with a fake table first, then verify Part 1's script over SSH.
 
 ### Part 4 — SQL extraction, interface and validation
+
+Implemented and tested locally with Python 3.12. From the repository root, use a virtual environment and run
+
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests
+python -m streamlit run app.py
+```
+
+Choose **Offline examples** in the sidebar, pick a question and click **Show example**. Sort by clicking a column header. Switch on **Debug view** to inspect each field. `examples.py` contains three fixed CSV summaries for local UI tests only. These examples do not qualify for the live demo.
+
+**Integration for Parts 1–3**
+
+- Part 1 should return a header and pipe-delimited rows, or a single column with a header. The remote script must enforce read-only access independently of this filter.
+- Part 2 should request one bare SELECT or WITH … SELECT, optionally in a SQL fence. Avoid extra prose and unsupported functions. The filter uses pglast's PostgreSQL parser.
+- Part 3 should expose `ssh_client.connect(username, password)` returning a connection with `.close()`. Keep CLI getpass prompts separate. In `database_llm.ask(question, connection)`, call `extract_select(raw)` before SSH and stop on ValueError. Return the four fields above. Append dependencies to requirements.txt.
+- Parts 1 and 3 should verify **Live database** against iLab after integrating the model. Local tests in `tests/test_app.py` simulate this connection. Confirm three new questions work before recording.
+
+**Scope**
 
 - Implement `sql_filter.py` with `extract_select(raw) -> str`. Strip Markdown and surrounding prose, parse exactly one read-only SELECT and reject ambiguous or modifying output before SSH. Cover fenced SQL, quoted semicolons, extra statements and invalid output in `tests/test_sql_filter.py`. Check Part 2's raw responses.
 - For the three optional points, build `app.py` in Streamlit using the shared ask function. Provide repeated questions, masked authentication, a summary box and a sortable table. Agree on a parseable table format with the person handling Part 1, such as aligned pipe-delimited columns. Add a debug toggle with separate panels for question, SQL, raw results and answer.
