@@ -2,37 +2,49 @@
 
 This commit is a scaffold. The commands below describe the intended finished program. Blank scripts cannot run the project yet.
 
-## Four equal shares
+## Claim one part
+
+Pick any open part. Edit this file on GitHub, replace **Open** in just that row with your name or GitHub handle, and commit the change. Check the latest table before saving so two people don’t claim the same part.
+
+| Part | Work | Target share | Claimed by |
+| --- | --- | --- | --- |
+| 1 | Database, iLab script and verified test answers | 25% | Open |
+| 2 | Local model, prompts and demo recording | 25% | Open |
+| 3 | SSH, command line and backend integration | 25% | Open |
+| 4 | SQL extraction, automated tests and extra-credit UI | 25% | Open |
+
+## Responsibilities
 
 Each person owns one component, tests it independently, and verifies another person's work. Everyone supplies their own README notes, dependency versions, citations and complete AI transcripts. Pair up on setup problems before spending time on presentation.
 
-### Member 1 — PostgreSQL and iLab
+### Part 1 — PostgreSQL and iLab
 
-- Populate the five files in `sql/` from [Project 2](https://github.com/milesbobcat-alt/336-Project-2), credit the source and verify the final schema against Rutgers PostgreSQL. Give Member 2 the final table definitions, sample rows and expected results for three questions.
+- Populate the five files in `sql/` from [Project 2](https://github.com/milesbobcat-alt/336-Project-2), credit the source and verify the final schema against Rutgers PostgreSQL. Share with the person handling Part 2 the final table definitions, sample rows and expected results for three questions.
 - Implement `ilab_script.py` and list its PostgreSQL driver and formatting dependencies in `requirements-ilab.txt`. Accept one SELECT as the first argument, enforce read-only execution on the server, print a readable table to stdout and send errors to stderr with a nonzero exit status. Use the iLab account's private database configuration.
-- Test a count, a join, empty results and rejection of multiple statements. Check Member 3's remote output against direct psql results.
+- Test a count, a join, empty results and rejection of multiple statements. Check Part 3's remote output against direct psql results.
+- Maintain `tests/questions.md` with questions and verified expected results.
 
-### Member 2 — Local model and prompts
+### Part 2 — Local model and prompts
 
 - Implement `llm.py`. Load one local model of at most 4B parameters once per session. Document the exact model, download, context size and runtime in the README. Keep weights outside Git.
 - In `prompts/sql.txt`, include instructions, final CREATE TABLE definitions and a few representative INSERTs. Use the normalized schema after Part 3. Leave out staging tables and obsolete columns. Ask for one PostgreSQL SELECT without commentary.
-- Expose `generate_sql(question) -> str` for raw model output and `summarize(question, sql, table) -> str`. The latter fills `prompts/answer.txt` with all three inputs and uses the same model. Require answers grounded in the returned rows. Test both prompts on fixed tables and review Member 4's summaries for accuracy.
+- Expose `generate_sql(question) -> str` for raw model output and `summarize(question, sql, table) -> str`. The latter fills `prompts/answer.txt` with all three inputs and uses the same model. Require answers grounded in the returned rows. Test both prompts on fixed tables and review Part 4's summaries for accuracy.
+- Coordinate the three-query demo recording and put the accessible video link in `demo_link.txt`.
 
-### Member 3 — SSH and command line
+### Part 3 — SSH and command line
 
 - Implement `ssh_client.py` with Paramiko. Verify the host key, prompt with getpass for passwords and reuse the connection. Expose `run_select(connection, sql) -> str`. Pass SQL as one safely quoted argument to the remote Python script. Handle timeouts, stderr and disconnects.
 - In `database_llm.py`, expose `ask(question, connection)` returning a dictionary with keys `question`, `sql`, `table`, `answer`. Call generate_sql → extract_select → run_select → summarize. Print the table and answer. Report failures without inventing results. Repeat until the exact input `exit` and close the connection. Guard CLI startup so imports never launch a loop.
-- Collect local dependencies from the team in `requirements.txt`. Test with a fake table first, then verify Member 1's script over SSH.
+- Collect local dependencies from the team in `requirements.txt`. Test with a fake table first, then verify Part 1's script over SSH.
 
-### Member 4 — SQL extraction, interface and validation
+### Part 4 — SQL extraction, interface and validation
 
-- Implement `sql_filter.py` with `extract_select(raw) -> str`. Strip Markdown and surrounding prose, parse exactly one read-only SELECT and reject ambiguous or modifying output before SSH. Cover fenced SQL, quoted semicolons, extra statements and invalid output in `tests/test_sql_filter.py`. Check Member 2's raw responses.
-- For the three optional points, build `app.py` in Streamlit using the shared ask function. Provide repeated questions, masked authentication, a summary box and a sortable table. Agree on a parseable table format with Member 1, such as aligned pipe-delimited columns. Add a debug toggle with separate panels for question, SQL, raw results and answer.
-- Member 1 maintains `tests/questions.md` with questions and verified expected results. Member 2 coordinates recording with the team and puts the accessible video link in `demo_link.txt`.
+- Implement `sql_filter.py` with `extract_select(raw) -> str`. Strip Markdown and surrounding prose, parse exactly one read-only SELECT and reject ambiguous or modifying output before SSH. Cover fenced SQL, quoted semicolons, extra statements and invalid output in `tests/test_sql_filter.py`. Check Part 2's raw responses.
+- For the three optional points, build `app.py` in Streamlit using the shared ask function. Provide repeated questions, masked authentication, a summary box and a sortable table. Agree on a parseable table format with the person handling Part 1, such as aligned pipe-delimited columns. Add a debug toggle with separate panels for question, SQL, raw results and answer.
 
 ## Run order after implementation
 
-### 1. Database and iLab | Member 1
+### 1. Database and iLab | Part 1
 
 Use the working Project 2 database if populated. Verify with `psql -h postgres.cs.rutgers.edu -d "$DB_NAME" -c 'SELECT count(*) FROM p2_application;'` after setting DB_NAME to the actual database name.
 
@@ -57,7 +69,7 @@ python -m pip install -r requirements-ilab.txt
 python ilab_script.py "SELECT COUNT(*) FROM p2_application;"
 ```
 
-Give Member 3 the absolute paths to the remote virtual environment's Python and the script. SSH commands should use both paths.
+Send the person handling Part 3 the absolute paths to the remote virtual environment's Python and the script. SSH commands should use both paths.
 
 ### 2. Local machine | All members
 
