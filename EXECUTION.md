@@ -1,10 +1,11 @@
 # CS 336 Project 3 | Contributions and execution
 
-| Part | Contributor | Work supplied |
+| Part | Contributor | Responsibilities |
 | --- | --- | --- |
 | 1 | Nico Arroyo | Database setup, iLab query script and initial SQL prompt |
 | 2 | Edwin Chau | Local model integration, SSH, command-line program and pipeline tests |
 | 3 | Sai Attinti | SQL extraction, Streamlit frontend, offline examples and tests |
+| 4 | Suraj Patel | Remaining integration, prompts, live testing, demo and submission preparation (pending) |
 
 ## Part 1 — Nico Arroyo
 
@@ -26,7 +27,9 @@
 - [app.py](app.py) provides the Streamlit interface with masked login, repeat questions, sortable results, summaries and a debug view showing the question, SQL, raw output and answer.
 - [examples.py](examples.py) provides offline examples. [test_app.py](tests/test_app.py) and [test_sql_filter.py](tests/test_sql_filter.py) cover the interface and SQL checks.
 
-## Remaining work before the live demo
+## Part 4 — Suraj Patel
+
+Suraj owns the remaining work through submission preparation. Check off each item once verified. Each teammate should send Suraj their own contribution notes, citations and complete AI chat transcripts privately.
 
 - [ ] Confirm the deployed schema. Nico’s prompt uses `Application` while the [Project 2](https://github.com/milesbobcat-alt/336-Project-2) scripts in `sql/` use `p2_application`. Adapt `prompt.txt` into `prompts/sql.txt` with the verified definitions and sample inserts.
 - [ ] Fill `prompts/answer.txt` with instructions to answer from the returned rows, including the literal placeholders `{question}`, `{sql}` and `{table}`. Both prompt files were empty at integration.
@@ -34,9 +37,9 @@
 - [ ] Test the model (at most 4B parameters), SSH, CLI and frontend together. Compare live answers with direct SQL in `tests/questions.md`. Verify empty results, errors and repeated questions.
 - [ ] Replace the placeholder in [demo_link.txt](demo_link.txt) with the actual recording link. Complete the submission checklist below.
 
-## Run order
+### Run order
 
-### Database and iLab setup
+#### Database and iLab setup
 
 These commands assume the `p2_*` schema. If the team uses Nico’s `Application` schema instead, update the queries and prompts accordingly. Do not run both setup paths on the same database.
 
@@ -70,9 +73,9 @@ python -m pip install -r requirements-ilab.txt
 python ilab_script.py "SELECT COUNT(*) FROM p2_application;"
 ```
 
-Send Edwin the absolute paths to the remote virtual environment's Python and the script. SSH commands should use both paths.
+Use the absolute paths to the remote virtual environment’s Python and the script when configuring SSH below.
 
-### Local testing and live setup
+#### Local testing and live setup
 
 For local testing, run these commands from the repository root.
 
@@ -97,7 +100,7 @@ python database_llm.py
 
 Enter SSH credentials interactively. Ask several questions and type `exit` to finish. For the optional UI run `python -m streamlit run app.py` in the same local environment. The other Python modules are imported. The prompt files are read as text and never executed.
 
-## Acceptance and submission
+### Acceptance and submission
 
 The grader requires at least three successes on five queries. Compare each answer to direct SQL. These checks assume the Project 2 table names.
 
