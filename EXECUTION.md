@@ -19,7 +19,7 @@ Each person owns one component, tests it independently, and verifies another per
 
 ### Part 1 — PostgreSQL and iLab
 
-- Populate the five files in `sql/` from [Project 2](https://github.com/milesbobcat-alt/336-Project-2), credit the source and verify the final schema against Rutgers PostgreSQL. Share with the person handling Part 2 the final table definitions, sample rows and expected results for three questions.
+- Review the five scripts already copied into `sql/` from [Project 2](https://github.com/milesbobcat-alt/336-Project-2), credit the source and verify the final schema against Rutgers PostgreSQL. Share with the person handling Part 2 the final table definitions, sample rows and expected results for three questions.
 - Implement `ilab_script.py` and list its PostgreSQL driver and formatting dependencies in `requirements-ilab.txt`. Accept one SELECT as the first argument, enforce read-only execution on the server, print a readable table to stdout and send errors to stderr with a nonzero exit status. Use the iLab account's private database configuration.
 - Test a count, a join, empty results and rejection of multiple statements. Check Part 3's remote output against direct psql results.
 - Maintain `tests/questions.md` with questions and verified expected results.
@@ -48,7 +48,14 @@ Each person owns one component, tests it independently, and verifies another per
 
 Use the working Project 2 database if populated. Verify with `psql -h postgres.cs.rutgers.edu -d "$DB_NAME" -c 'SELECT count(*) FROM p2_application;'` after setting DB_NAME to the actual database name.
 
-Only for a fresh rebuild, use a separate empty database. The original scripts drop tables. From `sql/`, ensure the CSV path in preliminary_upload.sql resolves to the local copy of `hmda_2017_nj_all-records_labels.csv`. Project 2 expects it under `../Project 1/`. Run each command against the same fresh database and inspect each result before proceeding.
+Only for a fresh rebuild, use a separate empty database. The original scripts drop tables. From the repository root on the machine running psql, extract the included ZIP once and stay in `sql/` for the import. The extracted CSV is ignored by Git. `unzip -n` preserves any existing CSV.
+
+```bash
+cd sql
+unzip -n ../data/HMDA-2017-NJ.zip -d ../data
+```
+
+Run each command against the same fresh database and inspect each result before proceeding.
 
 ```bash
 psql -h postgres.cs.rutgers.edu -d "$DB_NAME" -f preliminary_upload.sql

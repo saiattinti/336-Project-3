@@ -88,8 +88,8 @@ CREATE TABLE preliminary_raw (
     application_date_indicator TEXT
 );
 
--- Run psql from the Project 2 directory; the source CSV is in the sibling Project 1 directory.
-\copy preliminary_raw FROM '../Project 1/hmda_2017_nj_all-records_labels.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', NULL '', QUOTE '"');
+-- Run psql from sql/ after extracting data/HMDA-2017-NJ.zip into data/.
+\copy preliminary_raw FROM '../data/hmda_2017_nj_all-records_labels.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', NULL '', QUOTE '"');
 
 CREATE TABLE preliminary (
     as_of_year INTEGER,
