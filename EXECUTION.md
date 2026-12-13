@@ -8,8 +8,8 @@ Pick any open part. Edit this file on GitHub, replace **Open** in just that row 
 
 | Part | Work | Target share | Claimed by |
 | --- | --- | --- | --- |
-| 1 | Database, iLab script and verified test answers | 25% | Nico Arroyo |
-| 2 | Local model, prompts and demo recording | 25% | Open |
+| 1 | Database and iLab script supplied, verification pending | 25% | Nico Arroyo |
+| 2 | Local model, prompt integration and demo (initial prompt supplied) | 25% | Open |
 | 3 | SSH, command line and backend integration | 25% | Open |
 | 4 | SQL extraction, automated tests and extra-credit UI | 25% | Sai Attinti |
 
@@ -25,15 +25,22 @@ Each person owns one component, tests it independently, and verifies another per
 
 ### Part 1 — PostgreSQL and iLab
 
-- Review the five scripts already copied into `sql/` from [Project 2](https://github.com/milesbobcat-alt/336-Project-2), credit the source and verify the final schema against Rutgers PostgreSQL. Share with the person handling Part 2 the final table definitions, sample rows and expected results for three questions.
-- Implement `ilab_script.py` and list its PostgreSQL driver and formatting dependencies in `requirements-ilab.txt`. Accept one SELECT as the first argument, enforce read-only execution on the server, print a readable table to stdout and send errors to stderr with a nonzero exit status. Use the iLab account's private database configuration.
-- Test a count, a join, empty results and rejection of multiple statements. Check Part 3's remote output against direct psql results.
-- Maintain `tests/questions.md` with questions and verified expected results.
+**Nico Arroyo supplied** [project1.sql](project1.sql) for database setup and [ilab_script.py](ilab_script.py) to run a query in a read-only session and print the results. Live testing is unverified.
+
+**Remaining work for Nico**
+
+- Confirm the deployed schema with Part 2. Compare Nico’s setup with the [Project 2](https://github.com/milesbobcat-alt/336-Project-2) scripts in `sql/`. Document which setup to use, credit the source and share final table definitions and sample rows. Avoid running both setup paths.
+- Finish the existing script. Configure the database account per user, handle connection failures safely, enforce a single SELECT and return a readable pipe-separated table for Part 4. Record the PostgreSQL driver and pandas dependencies in `requirements-ilab.txt`.
+- Test a count, a join, empty results and rejection of multiple statements on iLab. Record at least three questions and verified answers in `tests/questions.md`. Compare Part 3’s remote results with direct psql output once connected.
 
 ### Part 2 — Local model and prompts
 
+**Nico Arroyo supplied** [prompt.txt](prompt.txt), the initial natural-language-to-SQL prompt. The remaining Part 2 work is open to claim.
+
+**Remaining work for whoever claims Part 2**
+
 - Implement `llm.py`. Load one local model of at most 4B parameters once per session. Document the exact model, download, context size and runtime in the README. Keep weights outside Git.
-- In `prompts/sql.txt`, include instructions, final CREATE TABLE definitions and a few representative INSERTs. Use the normalized schema after Part 3. Leave out staging tables and obsolete columns. Ask for one PostgreSQL SELECT without commentary.
+- Adapt Nico’s `prompt.txt` into `prompts/sql.txt` after Part 1 confirms the deployed schema. Check table names, columns, joins and representative INSERTs. Test that the model returns a single PostgreSQL SELECT without commentary.
 - Expose `generate_sql(question) -> str` for raw model output and `summarize(question, sql, table) -> str`. The latter fills `prompts/answer.txt` with all three inputs and uses the same model. Require answers grounded in the returned rows. Test both prompts on fixed tables and review Part 4's summaries for accuracy.
 - Coordinate the three-query demo recording and put the accessible video link in `demo_link.txt`.
 
