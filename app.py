@@ -1,5 +1,6 @@
 """Run locally with python -m streamlit run app.py."""
 import csv
+import io
 import re
 
 import pandas as pd
@@ -16,13 +17,15 @@ def table_frame(table):
     if not isinstance(table, str):
         return pd.DataFrame(table)
     rows = []
-    for line in table.splitlines():
-        line = line.strip()
-        if not line or re.fullmatch(r"\(\d+ rows?\)|[-+:| ]+", line):
+    for fields in csv.reader(io.StringIO(table), delimiter="|", skipinitialspace=True):
+        if not fields:
             continue
-        if line.startswith("|") and line.endswith("|"):
-            line = line[1:-1]
-        rows.append([v.strip() for v in next(csv.reader([line], delimiter="|", skipinitialspace=True))])
+        if len(fields) == 1 and re.fullmatch(r"\(\d+ rows?\)|[-+: ]+", fields[0].strip()):
+            continue
+        if len(fields) > 2 and not fields[0] and not fields[-1] and (
+                not rows or len(fields) == len(rows[0]) + 2):
+            fields = fields[1:-1]
+        rows.append([value.strip() for value in fields])
     if not rows:
         return pd.DataFrame()
     if any(len(row) != len(rows[0]) for row in rows):
@@ -32,7 +35,7 @@ def table_frame(table):
         raise ValueError("Duplicate columns")
     for name in frame:
         values = frame[name].replace({"NULL": None, "": None})
-        if len(values) and not values.str.match(r"^0\d", na=False).any():
+        if values.notna().any() and not values.str.match(r"^0\d", na=False).any():
             try:
                 frame[name] = pd.to_numeric(values)
             except ValueError:
@@ -93,7 +96,7 @@ def main():
             from database_llm import ask
             from ssh_client import connect
         except ImportError:
-            st.info("Live mode needs the Part 3 backend. Choose Offline examples in the sidebar to preview.")
+            st.info("Live mode needs the Part 2 backend. Choose Offline examples in the sidebar to preview.")
             return
         if "connection" not in state:
             with st.form("login", clear_on_submit=True):
@@ -132,7 +135,7 @@ def main():
                         result = ask(question.strip(), state.connection)
                     state.result = {k: result[k] for k in ("question", "sql", "table", "answer")}
             except Exception:
-                st.error("Query failed. Check the connection or rephrase your question.")
+                st.error("Query failed. Run the same question in the CLI for details, then reconnect or rephrase.")
     if "result" in state:
         render(state.result, offline, debug)
 

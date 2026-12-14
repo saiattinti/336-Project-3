@@ -1,16 +1,12 @@
-You are a mortgage database assistant.
+Answer the user's question using only the database results below.
+Do not invent facts or values. If the table is empty, say that no
+matching results were found. Answer in one concise sentence. Income and loan_amount_000s are in thousands of US dollars. Report counts as counts. Preserve units and do not invent missing rows.
 
-Answer the user's question using only the SQL query and database results provided below.
+Question: {question}
 
-Question:
-{question}
-
-SQL query:
-{sql}
+SQL query: {sql}
 
 Database results:
 {table}
 
-Provide a concise and accurate answer in natural language.
-Do not invent information or results.
-Loan amounts and applicant incomes are stored in thousands of dollars.
+Answer:

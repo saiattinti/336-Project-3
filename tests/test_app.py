@@ -13,6 +13,11 @@ class InterfaceTests(unittest.TestCase):
         df = table_frame("code | total\n-----+------\n01 | 10\n02 | 2\n(2 rows)")
         self.assertEqual(df.sort_values("total").code.tolist(), ["02", "01"])
 
+    def test_pipe_and_nulls(self):
+        df = table_frame('first|label|last\n|"A | B"|\n')
+        self.assertEqual(df.shape, (1, 3))
+        self.assertEqual(df.label.iloc[0], "A | B")
+
     def test_empty(self):
         self.assertTrue(table_frame("name\n----\n(0 rows)").empty)
 
