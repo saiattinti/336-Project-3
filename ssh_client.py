@@ -6,6 +6,7 @@ def connect(username, password):
     import paramiko
     client = paramiko.SSHClient()
     client.load_system_host_keys()
+    client.load_system_host_keys('/var/lib/sss/pubconf/known_hosts')
     client.set_missing_host_key_policy(paramiko.RejectPolicy())
     try:
         client.connect(os.getenv('ILAB_HOST', 'ilab.cs.rutgers.edu'), username=username, password=password, timeout=20, auth_timeout=30, banner_timeout=30, look_for_keys=False, allow_agent=False)
