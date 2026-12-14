@@ -13,16 +13,13 @@ The local Qwen model translates a question into one PostgreSQL SELECT. The Mac v
 
 The main integration challenge was keeping the model's schema, the database and the displayed columns consistent. An interesting example is denial reasons. Each application can have multiple recorded reasons, so counting reasons can produce a different answer from counting distinct applications.
 
-All three extra-credit features are implemented in the Streamlit app. These include repeated live questions with summaries, sortable tables and a debug toggle for the original question, SQL, result and answer. Check the final live setup before recording.
+All three extra-credit features are implemented in the Streamlit app. These include repeated live questions with summaries, sortable tables and a debug toggle for the original question, SQL, result and answer. The [recorded demo](CS336-Demo.mp4) shows three successful live queries, sorting and debug mode.
 
 ## Quick start from Mac Terminal
 
-Use Python 3.12, Git, the macOS command line tools and a Rutgers iLab account with authorized access to database `sa2078`, schema `hmda_test`. The first model download is about 2.1 GB. Start from a new folder to preserve other checkouts.
+Use Python 3.12, the macOS command line tools and a Rutgers iLab account with authorized access to database `sa2078`, schema `hmda_test`. The first model download is about 2.1 GB. Extract the submission ZIP and open Terminal in the folder containing this README. Run all local commands from that folder.
 
 ```bash
-cd ~
-git clone https://github.com/saiattinti/336-Project-3.git cs336-live
-cd cs336-live
 bash setup_mac.sh
 ```
 
@@ -52,7 +49,6 @@ If access fails, confirm your own role, database and schema with the database ow
 ### Run the live application on your Mac
 
 ```bash
-cd ~/cs336-live
 source .venv/bin/activate
 python database_llm.py
 ```
@@ -67,7 +63,7 @@ Choose **Live database**, connect, ask a question and click **Ask**. Sort the lo
 
 ### Rebuild only for a separate empty database
 
-Use the [team's Project 2 scripts](https://github.com/milesbobcat-alt/336-Project-2) under sql/. The old project1.sql and prompt.txt use a different schema and are retained for reference. The following optional steps assume a fresh database you control. Set PGDATABASE to its name and PGHOST to its host before running. The scripts drop tables. Never run them against an existing class database. Run from the repo root.
+Use the [team's Project 2 scripts](https://github.com/milesbobcat-alt/336-Project-2) under sql/. The following optional steps assume a fresh database you control. Set PGDATABASE to its name and PGHOST to its host before running. The scripts drop tables. Never run them against an existing class database. Run from the repo root.
 
 ```bash
 (
@@ -82,8 +78,8 @@ psql -X -v ON_ERROR_STOP=1 -c 'CREATE SCHEMA hmda_test; SET search_path=hmda_tes
 
 The CSV is the bundled 2017 New Jersey HMDA data. The final normalized schema and representative rows are in [the SQL prompt](prompts/sql.txt). [The summary template](prompts/answer.txt) receives the question, query and results.
 
-## Verification and submission
+## Verification and AI use
 
-Run `python -m unittest discover -s tests -v` in the Mac environment. Tests simulate SSH and model responses. They cannot establish live accuracy. Use [the checklist](EXECUTION.md) for outstanding steps. Record at least three distinct successful live queries and put an accessible link in [demo_link.txt](demo_link.txt).
+Run `python -m unittest discover -s tests -v` in the Mac environment. Tests simulate SSH and model responses. The live demo shows the total number of applications, counts by loan type and the most common denial reason.
 
-ChatGPT assisted with planning, code generation (including the SQL filter, frontend, tests and integration), debugging and documentation. Include complete chat transcripts from every contributor in the private course submission. Keep credentials, transcripts and model weights out of the public repository.
+ChatGPT assisted with planning, code generation (including the SQL filter, frontend, tests and integration), debugging and documentation. See [transcripts](transcripts/) for the included chat records.
