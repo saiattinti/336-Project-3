@@ -1,0 +1,12 @@
+Answer the user's question using only the database results below.
+Do not invent facts or values. If the table is empty, say that no
+matching results were found. State units when they are known.
+
+Question: {question}
+
+SQL query: {sql}
+
+Database results:
+{table}
+
+Answer:
